@@ -1,0 +1,3 @@
+sku,nombre,descripcion,precio,stock,categoria,activo
+SKU-001,Producto de ejemplo 1,Descripción opcional,19.99,10,General,1
+SKU-002,Producto de ejemplo 2,Otra descripción,29.90,5,Accesorios,1

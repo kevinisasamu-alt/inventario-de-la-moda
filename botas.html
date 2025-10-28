@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Botas - Moda Exclusiva</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .botas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .bota-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .bota-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .bota-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bota-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .bota-card:hover .bota-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .bota-info {
+            padding: 25px;
+        }
+
+        .bota-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .bota-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .bota-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .bota-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        .gender-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .gender-masculino {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .gender-femenino {
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            color: white;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 40px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .category-work {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .category-casual {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        .category-fashion {
+            background: linear-gradient(135deg, #8e44ad, #6c3483);
+            color: white;
+        }
+
+        .category-winter {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .botas-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-boot"></i> Colección de Botas</h1>
+        <p>Descubre nuestra selección de botas para trabajo, casual y moda</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar botas...">
+                <select class="filter-select" id="genderFilter">
+                    <option value="">Todos los géneros</option>
+                    <option value="masculino">Masculino</option>
+                    <option value="femenino">Femenino</option>
+                </select>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">Todas las categorías</option>
+                    <option value="work">Trabajo</option>
+                    <option value="casual">Casual</option>
+                    <option value="fashion">Moda</option>
+                    <option value="winter">Invierno</option>
+                </select>
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterBotas()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando botas...</p>
+        </div>
+
+        <div class="botas-grid" id="botasGrid">
+            <!-- Las botas se cargarán dinámicamente aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Datos de las botas
+        const botas = [
+            // Trabajo Masculinas
+            { id: 1, name: "Timberland Pro", price: 380000, description: "Botas de trabajo resistentes con protección de seguridad.", image: null, gender: "masculino", category: "work" },
+            { id: 2, name: "Caterpillar Second Shift", price: 320000, description: "Botas de trabajo con suela antideslizante.", image: null, gender: "masculino", category: "work" },
+            { id: 3, name: "Wolverine 1000 Mile", price: 450000, description: "Botas de trabajo premium con cuero de alta calidad.", image: null, gender: "masculino", category: "work" },
+            // Casual Masculinas
+            { id: 4, name: "Dr. Martens 1460", price: 280000, description: "Botas casuales icónicas de Dr. Martens.", image: null, gender: "masculino", category: "casual" },
+            { id: 5, name: "Red Wing Iron Ranger", price: 520000, description: "Botas casuales con estilo heritage americano.", image: null, gender: "masculino", category: "casual" },
+            // Moda Masculinas
+            { id: 6, name: "Chelsea Boots Classic", price: 220000, description: "Botas de moda estilo Chelsea para hombre.", image: null, gender: "masculino", category: "fashion" },
+            { id: 7, name: "Chukka Boots Leather", price: 180000, description: "Botas Chukka de cuero para hombre.", image: null, gender: "masculino", category: "fashion" },
+            // Invierno Masculinas
+            { id: 8, name: "Sorel Caribou", price: 350000, description: "Botas de invierno resistentes al agua y frío.", image: null, gender: "masculino", category: "winter" },
+            // Trabajo Femeninas
+            { id: 9, name: "Timberland Women's Pro", price: 360000, description: "Botas de trabajo para mujer con protección.", image: null, gender: "femenino", category: "work" },
+            { id: 10, name: "Caterpillar Women's", price: 300000, description: "Botas de trabajo femeninas con suela antideslizante.", image: null, gender: "femenino", category: "work" },
+            // Casual Femeninas
+            { id: 11, name: "Dr. Martens 1460 Women", price: 270000, description: "Botas casuales Dr. Martens para mujer.", image: null, gender: "femenino", category: "casual" },
+            { id: 12, name: "Blundstone 550", price: 240000, description: "Botas casuales australianas para mujer.", image: null, gender: "femenino", category: "casual" },
+            // Moda Femeninas
+            { id: 13, name: "Chelsea Boots Women", price: 200000, description: "Botas de moda Chelsea para mujer.", image: null, gender: "femenino", category: "fashion" },
+            { id: 14, name: "Ankle Boots Fashion", price: 160000, description: "Botas tobilleras de moda para mujer.", image: null, gender: "femenino", category: "fashion" },
+            // Invierno Femeninas
+            { id: 15, name: "Sorel Women's Joan", price: 320000, description: "Botas de invierno femeninas con aislamiento térmico.", image: null, gender: "femenino", category: "winter" }
+        ];
+
+        // Formatear precio COP
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Crear tarjeta bota
+        function createBotaCard(bota) {
+            const genderBadge = `<div class="gender-badge gender-${bota.gender}">${bota.gender.charAt(0).toUpperCase() + bota.gender.slice(1)}</div>`;
+            const categoryBadge = `<div class="category-badge category-${bota.category}">${bota.category.charAt(0).toUpperCase() + bota.category.slice(1)}</div>`;
+
+            return `
+                <div class="bota-card" data-id="${bota.id}" data-price="${bota.price}" data-gender="${bota.gender}" data-category="${bota.category}">
+                    <div class="bota-image">
+                        ${genderBadge}
+                        ${categoryBadge}
+                        ${bota.image ? 
+                            `<img src="${bota.image}" alt="${bota.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-boot placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-boot placeholder-icon" style="display: ${bota.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${bota.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${bota.id})" title="Quitar imagen" ${!bota.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bota-info">
+                        <h3 class="bota-name">${bota.name}</h3>
+                        <div class="price-edit">
+                            <span class="bota-price">${formatPrice(bota.price)}</span>
+                            <input type="number" class="price-input" value="${bota.price}" step="10000" min="0">
+                            <button class="save-price" onclick="savePrice(${bota.id})">Guardar</button>
+                        </div>
+                        <p class="bota-description">${bota.description}</p>
+                        <div class="bota-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Despachar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Cargar botas
+        function loadBotas() {
+            const grid = document.getElementById('botasGrid');
+            grid.innerHTML = botas.map(b => createBotaCard(b)).join('');
+        }
+
+        // Subir imagen
+        function uploadImage(botaId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const bota = botas.find(b => b.id === botaId);
+                        if (bota) {
+                            bota.image = e.target.result;
+                            updateBotaDisplay(botaId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Quitar imagen
+        function removeImage(botaId) {
+            const bota = botas.find(b => b.id === botaId);
+            if (bota) {
+                bota.image = null;
+                updateBotaDisplay(botaId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Actualizar visualización
+        function updateBotaDisplay(botaId) {
+            const bota = botas.find(b => b.id === botaId);
+            if (bota) {
+                const card = document.querySelector(`[data-id="${botaId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.bota-image');
+                    const genderBadge = `<div class="gender-badge gender-${bota.gender}">${bota.gender.charAt(0).toUpperCase() + bota.gender.slice(1)}</div>`;
+                    const categoryBadge = `<div class="category-badge category-${bota.category}">${bota.category.charAt(0).toUpperCase() + bota.category.slice(1)}</div>`;
+
+                    imageDiv.innerHTML = `
+                        ${genderBadge}
+                        ${categoryBadge}
+                        ${bota.image ? 
+                            `<img src="${bota.image}" alt="${bota.name}">` : 
+                            `<i class="fas fa-boot placeholder-icon"></i>`
+                        }
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${botaId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${botaId})" title="Quitar imagen" ${!bota.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Guardar precio
+        function savePrice(botaId) {
+            const card = document.querySelector(`[data-id="${botaId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const bota = botas.find(b => b.id === botaId);
+                if (bota) {
+                    bota.price = newPrice;
+                    const priceDisplay = card.querySelector('.bota-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => { priceInput.style.borderColor = '#e0e0e0'; }, 2000);
+                }
+            }
+        }
+
+        // Filtrar botas
+        function filterBotas() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const genderFilter = document.getElementById('genderFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filtered = botas.filter(b => {
+                const matchesSearch = b.name.toLowerCase().includes(searchTerm);
+                const matchesGender = !genderFilter || b.gender === genderFilter;
+                const matchesCategory = !categoryFilter || b.category === categoryFilter;
+                const matchesPrice = b.price >= minPrice && b.price <= maxPrice;
+                return matchesSearch && matchesGender && matchesCategory && matchesPrice;
+            });
+
+            const grid = document.getElementById('botasGrid');
+            grid.innerHTML = filtered.map(b => createBotaCard(b)).join('');
+        }
+
+        // Mostrar/ocultar loading
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) loading.classList.add('show');
+            else loading.classList.remove('show');
+        }
+
+        // Persistencia localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('botasImages', JSON.stringify(botas));
+        }
+
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('botasImages');
+            if (saved) {
+                const savedBotas = JSON.parse(saved);
+                savedBotas.forEach(b => {
+                    const found = botas.find(bota => bota.id === b.id);
+                    if (found) found.image = b.image;
+                });
+            }
+        }
+
+        // Restaurar imágenes por defecto
+        function resetImages() {
+            if (confirm('¿Estás seguro de que quieres restaurar todas las imágenes por defecto? Esto eliminará todas las imágenes personalizadas.')) {
+                localStorage.removeItem('botasImages');
+                botas.forEach(b => { b.image = null; });
+                loadBotas();
+            }
+        }
+
+        // Listeners filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterBotas);
+        document.getElementById('genderFilter').addEventListener('change', filterBotas);
+        document.getElementById('categoryFilter').addEventListener('change', filterBotas);
+        document.getElementById('minPrice').addEventListener('input', filterBotas);
+        document.getElementById('maxPrice').addEventListener('input', filterBotas);
+
+        // Cargar al iniciar
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading(true);
+            setTimeout(() => {
+                loadFromLocalStorage();
+                loadBotas();
+                showLoading(false);
+            }, 800);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<?php
+include 'conexion/conexion.php';
+$conexion = conexion();
+
+// Consultar productos de la categoría prendas superiores
+$query = "SELECT p.*, cp.nombre as categoria_nombre, ce.nombre as edad_nombre, e.nombre as estilo_nombre, t.nombre as talla_nombre 
+          FROM productos p 
+          INNER JOIN categoriaproducto cp ON p.id_categoriaproducto = cp.id_categoriaproducto 
+          INNER JOIN categoriaedad ce ON p.id_categoriaedad = ce.id_categoriaedad 
+          INNER JOIN estilo e ON p.id_estilo = e.id_estilo 
+          INNER JOIN tallas t ON p.id_tallas = t.id_tallas 
+          WHERE cp.nombre LIKE '%prenda%' OR cp.nombre LIKE '%superior%' OR cp.nombre LIKE '%camisa%' OR cp.nombre LIKE '%blusa%'
+          ORDER BY p.valor_de_venta ASC";
+
+$resultado = mysqli_query($conexion, $query) or die("Error en la consulta: " . mysqli_error($conexion));
+
+$productos = [];
+while ($row = mysqli_fetch_assoc($resultado)) {
+    $productos[] = $row;
+}
+
+mysqli_close($conexion);
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prendas Superiores - Inventario de la Moda</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.6);
+            background: linear-gradient(135deg, #20c997 0%, #28a745 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .superiores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .superior-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .superior-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .superior-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .superior-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .superior-card:hover .superior-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .superior-info {
+            padding: 25px;
+        }
+
+        .superior-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .superior-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .superior-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .superior-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.3);
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .producto-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .producto-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .producto-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 20px;
+        }
+
+        .producto-nombre {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .producto-descripcion {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .producto-precio {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .producto-detalles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detalle-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #555;
+            text-align: center;
+        }
+
+        .producto-stock {
+            background: #e8f5e8;
+            color: #28a745;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .no-productos {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 50px;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        .gender-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .gender-masculino {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .gender-femenino {
+            background: linear-gradient(135deg, #e91e63, #c2185b);
+            color: white;
+        }
+
+        .category-badge {
+            position: absolute;
+            top: 40px;
+            left: 10px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .category-camisetas {
+            background: linear-gradient(135deg, #27ae60, #229954);
+            color: white;
+        }
+
+        .category-sacos {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            .superiores-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-tshirt"></i> Prendas Superiores</h1>
+        <p>Descubre nuestra colección de prendas superiores del inventario</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar superiores...">
+                <select class="filter-select" id="genderFilter">
+                    <option value="">Todos los géneros</option>
+                    <option value="masculino">Masculino</option>
+                    <option value="femenino">Femenino</option>
+                </select>
+                <select class="filter-select" id="categoryFilter">
+                    <option value="">Todas las categorías</option>
+                    <option value="camisetas">Camisetas</option>
+                    <option value="sacos">Sacos y Chaquetas</option>
+                </select>
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterSuperiores()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando superiores...</p>
+        </div>
+
+        <?php if (empty($productos)): ?>
+            <div class="no-productos">
+                <h3>No hay productos disponibles en esta categoría</h3>
+                <p>Los productos aparecerán aquí una vez que sean registrados en el inventario</p>
+            </div>
+        <?php else: ?>
+            <div class="productos-grid" id="productosGrid">
+                <?php foreach ($productos as $producto): ?>
+                    <div class="producto-card" data-id="<?php echo $producto['id']; ?>" data-price="<?php echo $producto['valor_de_venta']; ?>">
+                        <div class="producto-image">
+                            <?php if (!empty($producto['foto'])): ?>
+                                <img src="<?php echo htmlspecialchars($producto['foto']); ?>" alt="<?php echo htmlspecialchars($producto['nombre']); ?>">
+                            <?php else: ?>
+                                <i class="fas fa-tshirt" style="font-size: 3rem; color: #ccc;"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div class="producto-info">
+                            <h3 class="producto-nombre"><?php echo htmlspecialchars($producto['nombre']); ?></h3>
+                            <p class="producto-descripcion"><?php echo htmlspecialchars($producto['descripcion']); ?></p>
+                            <div class="producto-precio">$<?php echo number_format($producto['valor_de_venta'], 0, ',', '.'); ?> COP</div>
+                            <div class="producto-detalles">
+                                <div class="detalle-item">
+                                    <strong>Categoría:</strong><br>
+                                    <?php echo htmlspecialchars($producto['categoria_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Edad:</strong><br>
+                                    <?php echo htmlspecialchars($producto['edad_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Estilo:</strong><br>
+                                    <?php echo htmlspecialchars($producto['estilo_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Talla:</strong><br>
+                                    <?php echo htmlspecialchars($producto['talla_nombre']); ?>
+                                </div>
+                            </div>
+                            <div class="producto-stock">
+                                Stock disponible: <?php echo $producto['cantidad']; ?> unidades
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <script>
+        // Datos de los superiores
+        const superiores = [
+            // Camisetas Masculinas
+            {
+                id: 1,
+                name: "Tshirt Negra Doberman B&W Topdog",
+                price: 100000,
+                description: "Camiseta negra con diseño Doberman en blanco y negro de Topdog.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 2,
+                name: "Washed Tshirt Topdog",
+                price: 110000,
+                description: "Camiseta lavada de Topdog con acabado vintage.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 3,
+                name: "Tshirt Blanca Top Dog Contorno",
+                price: 100000,
+                description: "Camiseta blanca con contorno de Top Dog.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 4,
+                name: "Tshirt Boxy Fit Negra Topdog Logo Amarillo",
+                price: 100000,
+                description: "Camiseta negra boxy fit con logo amarillo de Topdog.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 5,
+                name: "Washed Tshirt Negra We Weren´t Born",
+                price: 110000,
+                description: "Camiseta lavada negra con diseño 'We Weren't Born'.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 6,
+                name: "Tshirt Blanca We Weren´t Born",
+                price: 100000,
+                description: "Camiseta blanca con diseño 'We Weren't Born'.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 7,
+                name: "Tshirt En Burda Boxy Fit Negra Logo Contorno",
+                price: 100000,
+                description: "Camiseta en burda boxy fit negra con logo contorno.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 8,
+                name: "Washed Tshirt Top Dog Ark Contorno",
+                price: 120000,
+                description: "Camiseta lavada Top Dog Ark con contorno.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 9,
+                name: "Tshirt Clasica Top Dog Arkad",
+                price: 90000,
+                description: "Camiseta clásica Top Dog Arkad.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 10,
+                name: "Washed Tshirt Sand Arkad Shapes - Oversize",
+                price: 100000,
+                description: "Camiseta lavada sand Arkad Shapes en oversize.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 11,
+                name: "Tshirt Blanca Texto Negro Arkad Shapes - Regular Fit",
+                price: 80000,
+                description: "Camiseta blanca con texto negro Arkad Shapes en regular fit.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 12,
+                name: "Tshirt Caqui Burda Shapes",
+                price: 90000,
+                description: "Camiseta caqui en burda con diseño Shapes.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            {
+                id: 13,
+                name: "Tank Shirt Negra Arkad Music Studios",
+                price: 70000,
+                description: "Tank shirt negra Arkad Music Studios.",
+                image: null,
+                gender: "masculino",
+                category: "camisetas"
+            },
+            // Camisetas Femeninas
+            {
+                id: 14,
+                name: "Bodysuit Classics - Gris",
+                price: 55000,
+                description: "Bodysuit clásico en color gris, perfecto para looks elegantes.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 15,
+                name: "Tank Top Washed Rib Caqui",
+                price: 55000,
+                description: "Tank top lavado en rib caqui con acabado vintage.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 16,
+                name: "Bodysuit Buzo Negro Aberturas",
+                price: 60000,
+                description: "Bodysuit buzo negro con aberturas laterales.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 17,
+                name: "Bodysuit Mesh Cortes Negro",
+                price: 70000,
+                description: "Bodysuit mesh negro con cortes estratégicos.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 18,
+                name: "Top Rib Negro",
+                price: 35000,
+                description: "Top rib negro con diseño ajustado.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 19,
+                name: "Crop Shirt Washed Gris Arkad Studios",
+                price: 55000,
+                description: "Crop shirt lavado gris de Arkad Studios.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            {
+                id: 20,
+                name: "Crop Shirt Quartz",
+                price: 30000,
+                description: "Crop shirt en color quartz con diseño moderno.",
+                image: null,
+                gender: "femenino",
+                category: "camisetas"
+            },
+            // Sacos y Chaquetas Masculinas
+            {
+                id: 21,
+                name: "Fleece Jacket Negra Shapes",
+                price: 130000,
+                description: "Chaqueta fleece negra con diseño Shapes.",
+                image: null,
+                gender: "masculino",
+                category: "sacos"
+            },
+            {
+                id: 22,
+                name: "Hoodie Negro Top Dog",
+                price: 220000,
+                description: "Hoodie negro de Top Dog.",
+                image: null,
+                gender: "masculino",
+                category: "sacos"
+            },
+            {
+                id: 23,
+                name: "Hoodie Shapes Caqui",
+                price: 150000,
+                description: "Hoodie Shapes en color caqui.",
+                image: null,
+                gender: "masculino",
+                category: "sacos"
+            },
+            {
+                id: 24,
+                name: "Varsity Jacket Negra",
+                price: 150000,
+                description: "Varsity jacket negra con diseño clásico.",
+                image: null,
+                gender: "masculino",
+                category: "sacos"
+            },
+            {
+                id: 25,
+                name: "Puffer Jacket - Negra",
+                price: 200000,
+                description: "Puffer jacket negra para el frío.",
+                image: null,
+                gender: "masculino",
+                category: "sacos"
+            },
+            // Sacos y Chaquetas Femeninas
+            {
+                id: 26,
+                name: "Fleece Jacket Negra Shapes",
+                price: 130000,
+                description: "Chaqueta fleece negra con diseño Shapes.",
+                image: null,
+                gender: "femenino",
+                category: "sacos"
+            },
+            {
+                id: 27,
+                name: "Hoodie Negro Top Dog",
+                price: 220000,
+                description: "Hoodie negro de Top Dog.",
+                image: null,
+                gender: "femenino",
+                category: "sacos"
+            },
+            {
+                id: 28,
+                name: "Hoodie Shapes Caqui",
+                price: 150000,
+                description: "Hoodie Shapes en color caqui.",
+                image: null,
+                gender: "femenino",
+                category: "sacos"
+            },
+            {
+                id: 29,
+                name: "Varsity Jacket Negra",
+                price: 150000,
+                description: "Varsity jacket negra con diseño clásico.",
+                image: null,
+                gender: "femenino",
+                category: "sacos"
+            },
+            {
+                id: 30,
+                name: "Puffer Jacket - Negra",
+                price: 200000,
+                description: "Puffer jacket negra para el frío.",
+                image: null,
+                gender: "femenino",
+                category: "sacos"
+            }
+        ];
+
+        // Función para formatear precios en pesos colombianos
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Función para crear las tarjetas de superiores
+        function createSuperiorCard(superior) {
+            const genderBadge = `<div class="gender-badge gender-${superior.gender}">${superior.gender.charAt(0).toUpperCase() + superior.gender.slice(1)}</div>`;
+            const categoryBadge = `<div class="category-badge category-${superior.category}">${superior.category.charAt(0).toUpperCase() + superior.category.slice(1)}</div>`;
+
+            return `
+                <div class="superior-card" data-id="${superior.id}" data-price="${superior.price}" data-gender="${superior.gender}" data-category="${superior.category}">
+                    <div class="superior-image">
+                        ${genderBadge}
+                        ${categoryBadge}
+                        ${superior.image ? 
+                            `<img src="${superior.image}" alt="${superior.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-tshirt placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-tshirt placeholder-icon" style="display: ${superior.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${superior.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${superior.id})" title="Quitar imagen" ${!superior.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="superior-info">
+                        <h3 class="superior-name">${superior.name}</h3>
+                        <div class="price-edit">
+                            <span class="superior-price">${formatPrice(superior.price)}</span>
+                            <input type="number" class="price-input" value="${superior.price}" step="10000" min="0">
+                            <button class="save-price" onclick="savePrice(${superior.id})">Guardar</button>
+                        </div>
+                        <p class="superior-description">${superior.description}</p>
+                        <div class="superior-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Despachar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para cargar los superiores
+        function loadSuperiores() {
+            const grid = document.getElementById('superioresGrid');
+            grid.innerHTML = superiores.map(superior => createSuperiorCard(superior)).join('');
+        }
+
+        // Función para subir imagen
+        function uploadImage(superiorId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const superior = superiores.find(s => s.id === superiorId);
+                        if (superior) {
+                            superior.image = e.target.result;
+                            updateSuperiorDisplay(superiorId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Función para quitar imagen
+        function removeImage(superiorId) {
+            const superior = superiores.find(s => s.id === superiorId);
+            if (superior) {
+                superior.image = null;
+                updateSuperiorDisplay(superiorId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Función para actualizar la visualización del superior
+        function updateSuperiorDisplay(superiorId) {
+            const superior = superiores.find(s => s.id === superiorId);
+            if (superior) {
+                const card = document.querySelector(`[data-id="${superiorId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.superior-image');
+                    const genderBadge = `<div class="gender-badge gender-${superior.gender}">${superior.gender.charAt(0).toUpperCase() + superior.gender.slice(1)}</div>`;
+                    const categoryBadge = `<div class="category-badge category-${superior.category}">${superior.category.charAt(0).toUpperCase() + superior.category.slice(1)}</div>`;
+                    
+                    imageDiv.innerHTML = `
+                        ${genderBadge}
+                        ${categoryBadge}
+                        ${superior.image ? 
+                            `<img src="${superior.image}" alt="${superior.name}">` : 
+                            `<i class="fas fa-tshirt placeholder-icon"></i>`
+                        }
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${superiorId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${superiorId})" title="Quitar imagen" ${!superior.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Función para guardar precio
+        function savePrice(superiorId) {
+            const card = document.querySelector(`[data-id="${superiorId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const superior = superiores.find(s => s.id === superiorId);
+                if (superior) {
+                    superior.price = newPrice;
+                    const priceDisplay = card.querySelector('.superior-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    
+                    // Mostrar confirmación
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => {
+                        priceInput.style.borderColor = '#e0e0e0';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Función para filtrar superiores
+        function filterSuperiores() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const genderFilter = document.getElementById('genderFilter').value;
+            const categoryFilter = document.getElementById('categoryFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filteredSuperiores = superiores.filter(superior => {
+                const matchesSearch = superior.name.toLowerCase().includes(searchTerm);
+                const matchesGender = !genderFilter || superior.gender === genderFilter;
+                const matchesCategory = !categoryFilter || superior.category === categoryFilter;
+                const matchesPrice = superior.price >= minPrice && superior.price <= maxPrice;
+                return matchesSearch && matchesGender && matchesCategory && matchesPrice;
+            });
+
+            const grid = document.getElementById('superioresGrid');
+            grid.innerHTML = filteredSuperiores.map(superior => createSuperiorCard(superior)).join('');
+        }
+
+        // Función para mostrar/ocultar loading
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Función para guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('superioresImages', JSON.stringify(superiores));
+        }
+
+        // Función para cargar desde localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('superioresImages');
+            if (saved) {
+                const savedSuperiores = JSON.parse(saved);
+                // Actualizar solo las imágenes, mantener el resto de datos
+                savedSuperiores.forEach(savedSuperior => {
+                    const superior = superiores.find(s => s.id === savedSuperior.id);
+                    if (superior) {
+                        superior.image = savedSuperior.image;
+                    }
+                });
+            }
+        }
+
+        // Función para restaurar imágenes por defecto
+        function resetImages() {
+            if (confirm('¿Estás seguro de que quieres restaurar todas las imágenes por defecto? Esto eliminará todas las imágenes personalizadas.')) {
+                // Limpiar localStorage
+                localStorage.removeItem('superioresImages');
+                // Restaurar imágenes por defecto
+                superiores.forEach(superior => {
+                    superior.image = null;
+                });
+                // Recargar la visualización
+                loadSuperiores();
+            }
+        }
+
+        // Event listeners para filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterSuperiores);
+        document.getElementById('genderFilter').addEventListener('change', filterSuperiores);
+        document.getElementById('categoryFilter').addEventListener('change', filterSuperiores);
+        document.getElementById('minPrice').addEventListener('input', filterSuperiores);
+        document.getElementById('maxPrice').addEventListener('input', filterSuperiores);
+
+        // Cargar superiores al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading(true);
+            setTimeout(() => {
+                loadFromLocalStorage(); // Cargar imágenes guardadas
+                loadSuperiores();
+                showLoading(false);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

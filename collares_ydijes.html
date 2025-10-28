@@ -1,0 +1,1126 @@
+<?php
+include 'conexion/conexion.php';
+$conexion = conexion();
+
+// Consultar productos de la categoría accesorios (collares y dijes)
+$query = "SELECT p.*, cp.nombre as categoria_nombre, ce.nombre as edad_nombre, e.nombre as estilo_nombre, t.nombre as talla_nombre 
+          FROM productos p 
+          INNER JOIN categoriaproducto cp ON p.id_categoriaproducto = cp.id_categoriaproducto 
+          INNER JOIN categoriaedad ce ON p.id_categoriaedad = ce.id_categoriaedad 
+          INNER JOIN estilo e ON p.id_estilo = e.id_estilo 
+          INNER JOIN tallas t ON p.id_tallas = t.id_tallas 
+          WHERE cp.nombre LIKE '%accesorio%' OR cp.nombre LIKE '%collar%' OR cp.nombre LIKE '%dije%'
+          ORDER BY p.valor_de_venta ASC";
+
+$resultado = mysqli_query($conexion, $query) or die("Error en la consulta: " . mysqli_error($conexion));
+
+$productos = [];
+while ($row = mysqli_fetch_assoc($resultado)) {
+    $productos[] = $row;
+}
+
+mysqli_close($conexion);
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Collares y Dijes - Inventario de la Moda</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .collares-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .collar-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .collar-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .collar-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .collar-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .collar-card:hover .collar-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .collar-info {
+            padding: 25px;
+        }
+
+        .collar-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .collar-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .collar-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .collar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .productos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .producto-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .producto-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .producto-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .producto-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .producto-info {
+            padding: 20px;
+        }
+
+        .producto-nombre {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .producto-descripcion {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .producto-precio {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #27ae60;
+            margin-bottom: 15px;
+        }
+
+        .producto-detalles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detalle-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            color: #555;
+            text-align: center;
+        }
+
+        .producto-stock {
+            background: #e8f5e8;
+            color: #27ae60;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .no-productos {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 50px;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        .ultimas-unidades {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .icon-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            .collares-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-gem"></i> Colección de Collares y Dijes</h1>
+        <p>Descubre nuestra exclusiva selección de accesorios del inventario</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar collares y dijes...">
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterCollares()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando collares y dijes...</p>
+        </div>
+
+        <?php if (empty($productos)): ?>
+            <div class="no-productos">
+                <h3>No hay productos disponibles en esta categoría</h3>
+                <p>Los productos aparecerán aquí una vez que sean registrados en el inventario</p>
+            </div>
+        <?php else: ?>
+            <div class="productos-grid" id="productosGrid">
+                <?php foreach ($productos as $producto): ?>
+                    <div class="producto-card" data-id="<?php echo $producto['id']; ?>" data-price="<?php echo $producto['valor_de_venta']; ?>">
+                        <div class="producto-image">
+                            <?php if (!empty($producto['foto'])): ?>
+                                <img src="<?php echo htmlspecialchars($producto['foto']); ?>" alt="<?php echo htmlspecialchars($producto['nombre']); ?>">
+                            <?php else: ?>
+                                <i class="fas fa-gem" style="font-size: 3rem; color: #ccc;"></i>
+                            <?php endif; ?>
+                        </div>
+                        <div class="producto-info">
+                            <h3 class="producto-nombre"><?php echo htmlspecialchars($producto['nombre']); ?></h3>
+                            <p class="producto-descripcion"><?php echo htmlspecialchars($producto['descripcion']); ?></p>
+                            <div class="producto-precio">$<?php echo number_format($producto['valor_de_venta'], 0, ',', '.'); ?> COP</div>
+                            <div class="producto-detalles">
+                                <div class="detalle-item">
+                                    <strong>Categoría:</strong><br>
+                                    <?php echo htmlspecialchars($producto['categoria_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Edad:</strong><br>
+                                    <?php echo htmlspecialchars($producto['edad_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Estilo:</strong><br>
+                                    <?php echo htmlspecialchars($producto['estilo_nombre']); ?>
+                                </div>
+                                <div class="detalle-item">
+                                    <strong>Talla:</strong><br>
+                                    <?php echo htmlspecialchars($producto['talla_nombre']); ?>
+                                </div>
+                            </div>
+                            <div class="producto-stock">
+                                Stock disponible: <?php echo $producto['cantidad']; ?> unidades
+                            </div>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+
+    <script>
+        // Datos de los collares y dijes
+        const collares = [
+            {
+                id: 1,
+                name: "Dije O Pandora Moments Pequeño",
+                price: 574000,
+                description: "Dije O Pandora Moments en versión pequeña, perfecto para looks minimalistas.",
+                image: null,
+                badge: "ÚLTIMAS UNIDADES"
+            },
+            {
+                id: 2,
+                name: "Dije O Pandora Moments Pequeño",
+                price: 574000,
+                description: "Dije O Pandora Moments en versión pequeña, perfecto para looks minimalistas.",
+                image: null,
+                badge: "ÚLTIMAS UNIDADES"
+            },
+            {
+                id: 3,
+                name: "Collar de Cadena Ancla",
+                price: 592000,
+                description: "Elegante collar de cadena ancla con diseño clásico y sofisticado.",
+                image: null
+            },
+            {
+                id: 4,
+                name: "Dije Cruz Resplandeciente",
+                price: 592000,
+                description: "Dije cruz con acabado resplandeciente, símbolo de fe y elegancia.",
+                image: null
+            },
+            {
+                id: 5,
+                name: "Dije O Pandora Moments Pequeño Recubrimiento en Oro de 14k",
+                price: 610000,
+                description: "Dije O Pandora Moments pequeño con recubrimiento en oro de 14k.",
+                image: null
+            },
+            {
+                id: 6,
+                name: "Dije O Pandora Moments Pequeño Recubrimiento en Oro Rosa",
+                price: 610000,
+                description: "Dije O Pandora Moments pequeño con recubrimiento en oro rosa.",
+                image: null
+            },
+            {
+                id: 7,
+                name: "Dije O Pandora Moments Mediano Pandora Plata Esterlina",
+                price: 638000,
+                description: "Dije O Pandora Moments mediano en plata esterlina de Pandora.",
+                image: null
+            },
+            {
+                id: 8,
+                name: "Pendiente O Mickey Mouse de Disney",
+                price: 682000,
+                description: "Pendiente O con diseño de Mickey Mouse de Disney.",
+                image: null,
+                badge: "icon"
+            },
+            {
+                id: 9,
+                name: "Dije Corazón Pandora Moments",
+                price: 728000,
+                description: "Dije corazón de la colección Pandora Moments.",
+                image: null
+            },
+            {
+                id: 10,
+                name: "Collar Collier Círculo de Pavé con Logotipo Pandora",
+                price: 728000,
+                description: "Collar collier con círculo de pavé y logotipo de Pandora.",
+                image: null
+            },
+            {
+                id: 11,
+                name: "Collar Infinito Brillante",
+                price: 728000,
+                description: "Collar infinito con acabado brillante, símbolo de eternidad.",
+                image: null
+            },
+            {
+                id: 12,
+                name: "Collar Árbol de la Vida Pandora",
+                price: 774000,
+                description: "Collar con diseño del árbol de la vida de Pandora.",
+                image: null
+            },
+            {
+                id: 13,
+                name: "Collar con Pendiente Círculos Entrelazados Familia Por Siempre",
+                price: 801000,
+                description: "Collar con pendiente de círculos entrelazados 'Familia Por Siempre'.",
+                image: null
+            },
+            {
+                id: 14,
+                name: "Collar Collier Hueso de Los Deseos con Corazón Reluciente",
+                price: 863000,
+                description: "Collar collier hueso de los deseos con corazón reluciente.",
+                image: null
+            },
+            {
+                id: 15,
+                name: "Collar Círculo y Cuadrado Brillantes",
+                price: 863000,
+                description: "Collar con diseño de círculo y cuadrado brillantes.",
+                image: null
+            },
+            {
+                id: 16,
+                name: "Collar en Plata de Ley Estrella Asimétrica en Pavé",
+                price: 863000,
+                description: "Collar en plata de ley con estrella asimétrica en pavé.",
+                image: null
+            },
+            {
+                id: 17,
+                name: "Collar de Pavé Corazón y Alas de Ángel",
+                price: 863000,
+                description: "Collar de pavé con diseño de corazón y alas de ángel.",
+                image: null
+            },
+            {
+                id: 18,
+                name: "Collar con Pendiente Racimo Herbario Reluciente Pandora Plata Esterlina",
+                price: 892000,
+                description: "Collar con pendiente racimo herbario reluciente en plata esterlina de Pandora.",
+                image: null
+            },
+            {
+                id: 19,
+                name: "Collar con Halo Redondo Brillante Pandora Plata Esterlina",
+                price: 892000,
+                description: "Collar con halo redondo brillante en plata esterlina de Pandora.",
+                image: null
+            },
+            {
+                id: 20,
+                name: "Collar Halo Cuadrado Brillante",
+                price: 892000,
+                description: "Collar halo cuadrado con acabado brillante.",
+                image: null,
+                badge: "ÚLTIMAS UNIDADES"
+            },
+            {
+                id: 21,
+                name: "Collar Corazón Elevado",
+                price: 892000,
+                description: "Collar corazón con diseño elevado.",
+                image: null
+            },
+            {
+                id: 22,
+                name: "Collar Collier con Pendiente Halo de Corazón Reluciente",
+                price: 892000,
+                description: "Collar collier con pendiente halo de corazón reluciente.",
+                image: null
+            },
+            {
+                id: 23,
+                name: "Collar Herradura Pandora Moments",
+                price: 1048000,
+                description: "Collar herradura de la colección Pandora Moments.",
+                image: null
+            },
+            {
+                id: 24,
+                name: "Collar Círculo con Brillo",
+                price: 1048000,
+                description: "Collar círculo con acabado brillante.",
+                image: null
+            },
+            {
+                id: 25,
+                name: "Collar Halo Azul Cuadrado Brillante",
+                price: 1048000,
+                description: "Collar halo azul cuadrado con acabado brillante.",
+                image: null
+            },
+            {
+                id: 26,
+                name: "Collar Amando el Halo",
+                price: 1091000,
+                description: "Collar 'Amando el Halo' con diseño elegante.",
+                image: null
+            },
+            {
+                id: 27,
+                name: "Collar Halo Corazones",
+                price: 1091000,
+                description: "Collar halo con diseño de corazones.",
+                image: null
+            },
+            {
+                id: 28,
+                name: "Collar Corazón Halo Brillante",
+                price: 1137000,
+                description: "Collar corazón halo con acabado brillante.",
+                image: null
+            },
+            {
+                id: 29,
+                name: "Collar Corazón Abierto Resplandeciente",
+                price: 1137000,
+                description: "Collar corazón abierto con acabado resplandeciente.",
+                image: null
+            },
+            {
+                id: 30,
+                name: "Collar con Colgante Brillante Halo Redondo",
+                price: 1137000,
+                description: "Collar con colgante brillante halo redondo.",
+                image: null
+            },
+            {
+                id: 31,
+                name: "Collar Halo Redondo en Pavé",
+                price: 1209000,
+                description: "Collar halo redondo con pavé.",
+                image: null
+            },
+            {
+                id: 32,
+                name: "Collar Stitch de Disney",
+                price: 1229000,
+                description: "Collar con diseño de Stitch de Disney.",
+                image: null,
+                badge: "icon"
+            },
+            {
+                id: 33,
+                name: "Collar de Corazón con Estrellas y Luna Azul Brillante",
+                price: 1320000,
+                description: "Collar de corazón con estrellas y luna azul brillante.",
+                image: null
+            },
+            {
+                id: 34,
+                name: "Collar y Pendiente Círculos de Dos Tonos",
+                price: 1366000,
+                description: "Collar y pendiente con círculos de dos tonos.",
+                image: null,
+                badge: "ÚLTIMAS UNIDADES"
+            },
+            {
+                id: 35,
+                name: "Collar Corazón Infinito Brillante",
+                price: 1410000,
+                description: "Collar corazón infinito con acabado brillante.",
+                image: null
+            },
+            {
+                id: 36,
+                name: "Collar Estilo Collier con Pendiente Lámpara Mágica de Aladdín de Disney",
+                price: 1410000,
+                description: "Collar estilo collier con pendiente lámpara mágica de Aladdín de Disney.",
+                image: null,
+                badge: "icon"
+            },
+            {
+                id: 37,
+                name: "Collar Óvalo de Forma Orgánica y Perla Cultivada de Agua Dulce",
+                price: 1492000,
+                description: "Collar óvalo de forma orgánica con perla cultivada de agua dulce.",
+                image: null
+            },
+            {
+                id: 38,
+                name: "Collar Collier Corazón Reluciente",
+                price: 1492000,
+                description: "Collar collier corazón con acabado reluciente.",
+                image: null
+            },
+            {
+                id: 39,
+                name: "Collar Collier Círculo de Pavé con Logotipo Pandora Rosa",
+                price: 1492000,
+                description: "Collar collier círculo de pavé con logotipo de Pandora en rosa.",
+                image: null,
+                badge: "ÚLTIMAS UNIDADES"
+            },
+            {
+                id: 40,
+                name: "Collar Corazón Forma Orgánica Oro",
+                price: 1492000,
+                description: "Collar corazón de forma orgánica en oro.",
+                image: null
+            },
+            {
+                id: 41,
+                name: "Collar Corazón Brillante",
+                price: 1492000,
+                description: "Collar corazón con acabado brillante.",
+                image: null
+            },
+            {
+                id: 42,
+                name: "Collar Cadena Círculo de Pavé con Logotipo",
+                price: 1492000,
+                description: "Collar cadena círculo de pavé con logotipo.",
+                image: null
+            },
+            {
+                id: 43,
+                name: "Collar con Colgante en Dos Tonos de Forma Orgánica",
+                price: 1500000,
+                description: "Collar con colgante en dos tonos de forma orgánica.",
+                image: null
+            },
+            {
+                id: 44,
+                name: "Collar Halo Rojo Corazones",
+                price: 1500000,
+                description: "Collar halo rojo con diseño de corazones.",
+                image: null
+            },
+            {
+                id: 45,
+                name: "Collar Círculo de Brillo Recubrimiento en Oro Recubrimiento en Oro Rosa",
+                price: 1611000,
+                description: "Collar círculo de brillo con recubrimiento en oro y oro rosa.",
+                image: null
+            },
+            {
+                id: 46,
+                name: "Choker Halo Corazón",
+                price: 1683000,
+                description: "Choker halo con diseño de corazón.",
+                image: null
+            },
+            {
+                id: 47,
+                name: "Collar con Halo Redondo Brillante Recubrimiento en Oro Rosa",
+                price: 1692000,
+                description: "Collar con halo redondo brillante y recubrimiento en oro rosa.",
+                image: null
+            },
+            {
+                id: 48,
+                name: "Choker de Tenis",
+                price: 1775000,
+                description: "Choker de tenis con diseño elegante.",
+                image: null
+            },
+            {
+                id: 49,
+                name: "Collar Colgante Perlas Cultivadas de Agua Dulce",
+                price: 1821000,
+                description: "Collar con colgante de perlas cultivadas de agua dulce.",
+                image: null
+            },
+            {
+                id: 50,
+                name: "Collar Círculo de Pavé y Corazones de Pandora Signature",
+                price: 1821000,
+                description: "Collar círculo de pavé y corazones de Pandora Signature.",
+                image: null
+            },
+            {
+                id: 51,
+                name: "Collar de Eslabones de Forma Orgánica",
+                price: 2618000,
+                description: "Collar de eslabones de forma orgánica con diseño único.",
+                image: null
+            }
+        ];
+
+        // Función para formatear precios en pesos colombianos
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Función para crear las tarjetas de collares
+        function createCollarCard(collar) {
+            const badgeHtml = collar.badge ? 
+                (collar.badge === "ÚLTIMAS UNIDADES" ? 
+                    `<div class="ultimas-unidades">${collar.badge}</div>` : 
+                    `<div class="icon-badge">${collar.badge}</div>`
+                ) : '';
+
+            return `
+                <div class="collar-card" data-id="${collar.id}" data-price="${collar.price}">
+                    <div class="collar-image">
+                        ${badgeHtml}
+                        ${collar.image ? 
+                            `<img src="${collar.image}" alt="${collar.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-gem placeholder-icon" style="display: ${collar.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${collar.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${collar.id})" title="Quitar imagen" ${!collar.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="collar-info">
+                        <h3 class="collar-name">${collar.name}</h3>
+                        <div class="price-edit">
+                            <span class="collar-price">${formatPrice(collar.price)}</span>
+                            <input type="number" class="price-input" value="${collar.price}" step="10000" min="0">
+                            <button class="save-price" onclick="savePrice(${collar.id})">Guardar</button>
+                        </div>
+                        <p class="collar-description">${collar.description}</p>
+                        <div class="collar-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Despachar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para cargar los collares
+        function loadCollares() {
+            const grid = document.getElementById('collaresGrid');
+            grid.innerHTML = collares.map(collar => createCollarCard(collar)).join('');
+        }
+
+        // Función para subir imagen
+        function uploadImage(collarId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const collar = collares.find(c => c.id === collarId);
+                        if (collar) {
+                            collar.image = e.target.result;
+                            updateCollarDisplay(collarId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Función para quitar imagen
+        function removeImage(collarId) {
+            const collar = collares.find(c => c.id === collarId);
+            if (collar) {
+                collar.image = null;
+                updateCollarDisplay(collarId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Función para actualizar la visualización del collar
+        function updateCollarDisplay(collarId) {
+            const collar = collares.find(c => c.id === collarId);
+            if (collar) {
+                const card = document.querySelector(`[data-id="${collarId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.collar-image');
+                    const badgeHtml = collar.badge ? 
+                        (collar.badge === "ÚLTIMAS UNIDADES" ? 
+                            `<div class="ultimas-unidades">${collar.badge}</div>` : 
+                            `<div class="icon-badge">${collar.badge}</div>`
+                        ) : '';
+                    
+                    imageDiv.innerHTML = `
+                        ${badgeHtml}
+                        ${collar.image ? 
+                            `<img src="${collar.image}" alt="${collar.name}">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${collarId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${collarId})" title="Quitar imagen" ${!collar.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Función para guardar precio
+        function savePrice(collarId) {
+            const card = document.querySelector(`[data-id="${collarId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const collar = collares.find(c => c.id === collarId);
+                if (collar) {
+                    collar.price = newPrice;
+                    const priceDisplay = card.querySelector('.collar-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    
+                    // Mostrar confirmación
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => {
+                        priceInput.style.borderColor = '#e0e0e0';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Función para filtrar productos
+        function filterProductos() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const productos = document.querySelectorAll('.producto-card');
+            
+            productos.forEach(producto => {
+                const nombre = producto.querySelector('.producto-nombre').textContent.toLowerCase();
+                const precio = parseFloat(producto.getAttribute('data-price'));
+                
+                const matchesSearch = nombre.includes(searchTerm);
+                const matchesPrice = precio >= minPrice && precio <= maxPrice;
+                
+                if (matchesSearch && matchesPrice) {
+                    producto.style.display = 'block';
+                } else {
+                    producto.style.display = 'none';
+                }
+            });
+        }
+
+        // Event listeners para filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterProductos);
+        document.getElementById('minPrice').addEventListener('input', filterProductos);
+        document.getElementById('maxPrice').addEventListener('input', filterProductos);
+
+        // Mostrar loading al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            const loading = document.getElementById('loading');
+            if (loading) {
+                loading.style.display = 'block';
+                setTimeout(() => {
+                    loading.style.display = 'none';
+                }, 1000);
+            }
+        });
+    </script>
+</body>
+</html>

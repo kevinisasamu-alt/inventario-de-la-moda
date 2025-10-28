@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Collares - Joyería Exclusiva</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .collares-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .collar-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .collar-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .collar-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .collar-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .collar-card:hover .collar-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .collar-info {
+            padding: 25px;
+        }
+
+        .collar-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .collar-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .collar-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .collar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .collares-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-gem"></i> Colección de Collares</h1>
+        <p>Descubre nuestra exclusiva selección de joyería fina</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar collares...">
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterCollares()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando collares...</p>
+        </div>
+
+        <div class="collares-grid" id="collaresGrid">
+            <!-- Los collares se cargarán dinámicamente aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Datos de los collares
+        const collares = [
+            {
+                id: 1,
+                name: "Colgante Lucky Spring, flor de ciruelo",
+                price: 8500000,
+                description: "Elegante colgante con diseño de flor de ciruelo, símbolo de buena fortuna y renovación.",
+                image: null
+            },
+            {
+                id: 2,
+                name: "Colgante Frivole, modelo pequeño",
+                price: 12500000,
+                description: "Delicado colgante con diseño floral, perfecto para ocasiones especiales.",
+                image: null
+            },
+            {
+                id: 3,
+                name: "Medalla Zodiaque Leonis (Leo)",
+                price: 18500000,
+                description: "Medalla zodiacal exclusiva para el signo Leo, con detalles artesanales únicos.",
+                image: null
+            },
+            {
+                id: 4,
+                name: "Colgante Vintage Alhambra",
+                price: 22000000,
+                description: "Clásico colgante con diseño Alhambra, inspirado en la arquitectura morisca.",
+                image: null
+            },
+            {
+                id: 5,
+                name: "Sautoir Magic Alhambra, 1 motivo",
+                price: 28000000,
+                description: "Elegante sautoir con un motivo Alhambra, perfecto para looks sofisticados.",
+                image: null
+            },
+            {
+                id: 6,
+                name: "Medalla Zodiaque Cancri (Cáncer)",
+                price: 18500000,
+                description: "Medalla zodiacal para el signo Cáncer, con acabados de alta calidad.",
+                image: null
+            },
+            {
+                id: 7,
+                name: "Collare Vintage Alhambra, 10 motivos",
+                price: 45000000,
+                description: "Impresionante collar con 10 motivos Alhambra, una pieza de colección.",
+                image: null
+            },
+            {
+                id: 8,
+                name: "Colgante Sweet Hearts",
+                price: 9800000,
+                description: "Romántico colgante con diseño de corazones, ideal para regalos especiales.",
+                image: null
+            }
+        ];
+
+        // Función para formatear precios en pesos colombianos
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Función para crear las tarjetas de collares
+        function createCollarCard(collar) {
+            return `
+                <div class="collar-card" data-id="${collar.id}" data-price="${collar.price}">
+                    <div class="collar-image">
+                        ${collar.image ? 
+                            `<img src="${collar.image}" alt="${collar.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-gem placeholder-icon" style="display: ${collar.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${collar.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${collar.id})" title="Quitar imagen" ${!collar.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="collar-info">
+                        <h3 class="collar-name">${collar.name}</h3>
+                        <div class="price-edit">
+                            <span class="collar-price">${formatPrice(collar.price)}</span>
+                            <input type="number" class="price-input" value="${collar.price}" step="100000" min="0">
+                            <button class="save-price" onclick="savePrice(${collar.id})">Guardar</button>
+                        </div>
+                        <p class="collar-description">${collar.description}</p>
+                        <div class="collar-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Comprar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para cargar los collares
+        function loadCollares() {
+            const grid = document.getElementById('collaresGrid');
+            grid.innerHTML = collares.map(collar => createCollarCard(collar)).join('');
+        }
+
+        // Función para subir imagen
+        function uploadImage(collarId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const collar = collares.find(c => c.id === collarId);
+                        if (collar) {
+                            collar.image = e.target.result;
+                            updateCollarDisplay(collarId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Función para quitar imagen
+        function removeImage(collarId) {
+            const collar = collares.find(c => c.id === collarId);
+            if (collar) {
+                collar.image = null;
+                updateCollarDisplay(collarId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Función para actualizar la visualización del collar
+        function updateCollarDisplay(collarId) {
+            const collar = collares.find(c => c.id === collarId);
+            if (collar) {
+                const card = document.querySelector(`[data-id="${collarId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.collar-image');
+                    imageDiv.innerHTML = `
+                        ${collar.image ? 
+                            `<img src="${collar.image}" alt="${collar.name}">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${collarId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${collarId})" title="Quitar imagen" ${!collar.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Función para guardar precio
+        function savePrice(collarId) {
+            const card = document.querySelector(`[data-id="${collarId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const collar = collares.find(c => c.id === collarId);
+                if (collar) {
+                    collar.price = newPrice;
+                    const priceDisplay = card.querySelector('.collar-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    
+                    // Mostrar confirmación
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => {
+                        priceInput.style.borderColor = '#e0e0e0';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Función para filtrar collares
+        function filterCollares() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filteredCollares = collares.filter(collar => {
+                const matchesSearch = collar.name.toLowerCase().includes(searchTerm);
+                const matchesPrice = collar.price >= minPrice && collar.price <= maxPrice;
+                return matchesSearch && matchesPrice;
+            });
+
+            const grid = document.getElementById('collaresGrid');
+            grid.innerHTML = filteredCollares.map(collar => createCollarCard(collar)).join('');
+        }
+
+        // Función para mostrar/ocultar loading
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Función para guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('collaresImages', JSON.stringify(collares));
+        }
+
+        // Función para cargar desde localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('collaresImages');
+            if (saved) {
+                const savedCollares = JSON.parse(saved);
+                // Actualizar solo las imágenes, mantener el resto de datos
+                savedCollares.forEach(savedCollar => {
+                    const collar = collares.find(c => c.id === savedCollar.id);
+                    if (collar) {
+                        collar.image = savedCollar.image;
+                    }
+                });
+            }
+        }
+
+        // Función para restaurar imágenes por defecto
+        function resetImages() {
+            if (confirm('¿Estás seguro de que quieres restaurar todas las imágenes por defecto? Esto eliminará todas las imágenes personalizadas.')) {
+                // Limpiar localStorage
+                localStorage.removeItem('collaresImages');
+                // Restaurar imágenes por defecto
+                collares.forEach(collar => {
+                    collar.image = null;
+                });
+                // Recargar la visualización
+                loadCollares();
+            }
+        }
+
+        // Event listeners para filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterCollares);
+        document.getElementById('minPrice').addEventListener('input', filterCollares);
+        document.getElementById('maxPrice').addEventListener('input', filterCollares);
+
+        // Cargar collares al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading(true);
+            setTimeout(() => {
+                loadFromLocalStorage(); // Cargar imágenes guardadas
+                loadCollares();
+                showLoading(false);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

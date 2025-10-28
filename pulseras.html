@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Brazaletes Pandora - Joyería Exclusiva</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .pulseras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .pulsera-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .pulsera-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .pulsera-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pulsera-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .pulsera-card:hover .pulsera-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .pulsera-info {
+            padding: 25px;
+        }
+
+        .pulsera-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .pulsera-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .pulsera-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .pulsera-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .pulseras-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-gem"></i> Colección de Brazaletes Pandora</h1>
+        <p>Descubre nuestra exclusiva selección de brazaletes Pandora Moments y Reflexions</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar brazaletes...">
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterPulseras()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando brazaletes...</p>
+        </div>
+
+        <div class="pulseras-grid" id="pulserasGrid">
+            <!-- Los brazaletes se cargarán dinámicamente aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Datos de las pulseras
+        const pulseras = [
+            {
+                id: 1,
+                name: "Brazalete Rígido con Cierre Brillante Estrella Fugaz de Pandora Moments",
+                price: 333000,
+                description: "Elegante brazalete rígido con cierre brillante en forma de estrella fugaz de la colección Pandora Moments.",
+                image: null
+            },
+            {
+                id: 2,
+                name: "Brazalete de Cadena de Eslabones Delgados Pandora Me",
+                price: 592000,
+                description: "Delicado brazalete de cadena con eslabones delgados de la colección Pandora Me.",
+                image: null
+            },
+            {
+                id: 3,
+                name: "Brazalete Cadena de Serpiente con Cierre Redondo Pandora Moments",
+                price: 599000,
+                description: "Brazalete de cadena de serpiente con cierre redondo de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 4,
+                name: "Brazalete Diseño Cola de Ratón con Cierre de Barril Moments Pandora",
+                price: 599000,
+                description: "Brazalete con diseño cola de ratón y cierre de barril de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 5,
+                name: "Brazalete Pandora Moments Cadena de Serpiente con Broche de Corazón",
+                price: 599000,
+                description: "Brazalete de cadena de serpiente con broche de corazón de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 6,
+                name: "Brazalete Pandora Moments Cuero Trenzado con Cierre en Forma de T",
+                price: 638000,
+                description: "Brazalete de cuero trenzado con cierre en forma de T de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 7,
+                name: "Brazalete Pandora Reflexions",
+                price: 638000,
+                description: "Elegante brazalete de la colección Pandora Reflexions.",
+                image: null
+            },
+            {
+                id: 8,
+                name: "Brazalete Pandora Moments Cadena de Serpiente con Cierre de Corazón Centelleante",
+                price: 682000,
+                description: "Brazalete de cadena de serpiente con cierre de corazón centelleante de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 9,
+                name: "Brazalete Pandora Moments",
+                price: 682000,
+                description: "Clásico brazalete de la colección Pandora Moments.",
+                image: null
+            },
+            {
+                id: 10,
+                name: "Brazalete Pandora Moments en Cuero Trenzado Turquesa con Cierre de Concha",
+                price: 682000,
+                description: "Brazalete de cuero trenzado turquesa con cierre de concha de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 11,
+                name: "Brazalete Cadena de Serpiente con Cierre Pandora Moments",
+                price: 682000,
+                description: "Brazalete de cadena de serpiente con cierre de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 12,
+                name: "Brazalete Doble de Cuero Negro Pandora Moments",
+                price: 682000,
+                description: "Brazalete doble de cuero negro de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 13,
+                name: "Brazalete Deslizante Diseño Cadena de Serpiente Plata",
+                price: 682000,
+                description: "Brazalete deslizante con diseño de cadena de serpiente en plata.",
+                image: null
+            },
+            {
+                id: 14,
+                name: "Brazalete con Broche de Corazón Pandora Moments",
+                price: 682000,
+                description: "Brazalete con broche de corazón de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 15,
+                name: "Brazalete de Múltiples Cadenas de Serpiente Pandora Reflexions Plata",
+                price: 682000,
+                description: "Brazalete de múltiples cadenas de serpiente de Pandora Reflexions en plata.",
+                image: null
+            },
+            {
+                id: 16,
+                name: "Brazalete Pandora Reflexions Broche Brillante",
+                price: 682000,
+                description: "Brazalete Pandora Reflexions con broche brillante.",
+                image: null
+            },
+            {
+                id: 17,
+                name: "Brazalete de Cadena de Eslabones Dos Conectores Pandora Me",
+                price: 682000,
+                description: "Brazalete de cadena de eslabones con dos conectores de Pandora Me.",
+                image: null
+            },
+            {
+                id: 18,
+                name: "Brazalete Pandora Moments en Cuero Trenzado Doble Marrón",
+                price: 728000,
+                description: "Brazalete de cuero trenzado doble marrón de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 19,
+                name: "Brazalete Abierto Pandora Moments",
+                price: 774000,
+                description: "Brazalete abierto de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 20,
+                name: "Brazalete Pandora Moments Cadena de Serpiente Corona O Resplandeciente Plata",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con corona o resplandeciente en plata de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 21,
+                name: "Brazalete Cadena de Serpiente Pandora Moments con Broche de Corazón Decorado con el Árbol de Familia",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con broche de corazón decorado con el árbol de familia de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 22,
+                name: "Brazalete Cadena de Serpiente Pandora Moments con Broche Corazón Infinito Centelleante",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con broche corazón infinito centelleante de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 23,
+                name: "Brazalete Pandora Moments Cadena de Serpiente con Broche Forma de Mariposa",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con broche en forma de mariposa de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 24,
+                name: "Brazalete Cadena de Serpiente Pandora Moments con Broche de Disco Azul Resplandeciente",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con broche de disco azul resplandeciente de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 25,
+                name: "Brazalete Cadena de Serpiente Pandora Moments Plata",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente en plata de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 26,
+                name: "Brazalete Diseño Cola de Ratón con Cierre de Margaritas Moments de Pandora",
+                price: 801000,
+                description: "Brazalete con diseño cola de ratón y cierre de margaritas de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 27,
+                name: "Brazalete Cadena de Serpiente con Cierre de Corazón Pandora Moments",
+                price: 801000,
+                description: "Brazalete de cadena de serpiente con cierre de corazón de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 28,
+                name: "Brazalete Círculo Forma Orgánica en Pavé y Perla Cultivada de Agua Dulce Tratada",
+                price: 817000,
+                description: "Brazalete circular de forma orgánica con pavé y perla cultivada de agua dulce tratada.",
+                image: null
+            },
+            {
+                id: 29,
+                name: "Brazalete Cadena de Serpiente Trenzada con Cierre de Bola de Pandora",
+                price: 863000,
+                description: "Brazalete de cadena de serpiente trenzada con cierre de bola de Pandora.",
+                image: null
+            },
+            {
+                id: 30,
+                name: "Pandora Moments Red Woven Leather Bracelet",
+                price: 892000,
+                description: "Brazalete de cuero rojo tejido de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 31,
+                name: "Brazalete de Cuentas y Pavé Pandora Plata Esterlina",
+                price: 892000,
+                description: "Brazalete de cuentas y pavé en plata esterlina de Pandora.",
+                image: null
+            },
+            {
+                id: 32,
+                name: "Brazalete Estrellas Celestiales",
+                price: 892000,
+                description: "Brazalete con diseño de estrellas celestiales.",
+                image: null
+            },
+            {
+                id: 33,
+                name: "Brazalete Cadena de Serpiente con Broche con Logotipo de Marvel",
+                price: 910000,
+                description: "Brazalete de cadena de serpiente con broche con logotipo de Marvel.",
+                image: null
+            },
+            {
+                id: 34,
+                name: "Brazalete Pandora Moments Broche de Corazón",
+                price: 910000,
+                description: "Brazalete Pandora Moments con broche de corazón.",
+                image: null
+            },
+            {
+                id: 35,
+                name: "Brazalete Rígido Pandora Moments con Broche de Máscara de Spiderman de Marvel",
+                price: 957000,
+                description: "Brazalete rígido con broche de máscara de Spiderman de Marvel de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 36,
+                name: "Brazalete en Pandora Plata Esterlina de Ley Corazón Brillante Pandora Plata Esterlina",
+                price: 1000000,
+                description: "Brazalete en plata esterlina de ley con corazón brillante de Pandora.",
+                image: null
+            },
+            {
+                id: 37,
+                name: "Brazalete de Tenis Corazón Brillante Rojo",
+                price: 1000000,
+                description: "Brazalete de tenis con corazón brillante rojo.",
+                image: null
+            },
+            {
+                id: 38,
+                name: "Brazalete de Tenis Halo Reluciente",
+                price: 1000000,
+                description: "Brazalete de tenis con halo reluciente.",
+                image: null
+            },
+            {
+                id: 39,
+                name: "Brazalete Recubrimiento en Oro Rosa de 14K de Barras con Pavé Brillante",
+                price: 1020000,
+                description: "Brazalete con recubrimiento en oro rosa de 14K de barras con pavé brillante.",
+                image: null
+            },
+            {
+                id: 40,
+                name: "Brazalete de Tenis Brillante Negra",
+                price: 1020000,
+                description: "Brazalete de tenis brillante en color negro.",
+                image: null
+            },
+            {
+                id: 41,
+                name: "Brazalete Cadena de Serpiente Cierre Pandora Moments",
+                price: 1048000,
+                description: "Brazalete de cadena de serpiente con cierre de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 42,
+                name: "Brazalete Doble Cadena de Serpiente con Broche de Barril Pandora Moments",
+                price: 1048000,
+                description: "Brazalete doble de cadena de serpiente con broche de barril de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 43,
+                name: "Brazalete Tenis Verde Brillante",
+                price: 1074000,
+                description: "Brazalete de tenis verde brillante.",
+                image: null
+            },
+            {
+                id: 44,
+                name: "Brazalete Pandora Moments Cadena de Serpiente con Broche con Logotipo Dos Tonos",
+                price: 1091000,
+                description: "Brazalete de cadena de serpiente con broche con logotipo dos tonos de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 45,
+                name: "Brazalete de Tenis Reluciente",
+                price: 1091000,
+                description: "Brazalete de tenis reluciente.",
+                image: null
+            },
+            {
+                id: 46,
+                name: "Brazalete Pandora Moments Cadena de Serpiente con Cierre en T y Corazón",
+                price: 1101000,
+                description: "Brazalete de cadena de serpiente con cierre en T y corazón de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 47,
+                name: "Brazalete de Malla Pandora Reflexions Dorado",
+                price: 1101000,
+                description: "Brazalete de malla dorado de Pandora Reflexions.",
+                image: null
+            },
+            {
+                id: 48,
+                name: "Brazalete Pandora Moments Cadena con Tachuelas Deslizante Rosa",
+                price: 1101000,
+                description: "Brazalete de cadena con tachuelas deslizante rosa de Pandora Moments.",
+                image: null
+            },
+            {
+                id: 49,
+                name: "Brazalete de Cadena de Eslabones Pandora Me",
+                price: 1101000,
+                description: "Brazalete de cadena de eslabones de Pandora Me.",
+                image: null
+            }
+        ];
+
+        // Función para formatear precios en pesos colombianos
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Función para crear las tarjetas de pulseras
+        function createPulseraCard(pulsera) {
+            return `
+                <div class="pulsera-card" data-id="${pulsera.id}" data-price="${pulsera.price}">
+                    <div class="pulsera-image">
+                        ${pulsera.image ? 
+                            `<img src="${pulsera.image}" alt="${pulsera.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-gem placeholder-icon" style="display: ${pulsera.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${pulsera.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${pulsera.id})" title="Quitar imagen" ${!pulsera.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="pulsera-info">
+                        <h3 class="pulsera-name">${pulsera.name}</h3>
+                        <div class="price-edit">
+                            <span class="pulsera-price">${formatPrice(pulsera.price)}</span>
+                            <input type="number" class="price-input" value="${pulsera.price}" step="100000" min="0">
+                            <button class="save-price" onclick="savePrice(${pulsera.id})">Guardar</button>
+                        </div>
+                        <p class="pulsera-description">${pulsera.description}</p>
+                        <div class="pulsera-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i>despachar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para cargar las pulseras
+        function loadPulseras() {
+            const grid = document.getElementById('pulserasGrid');
+            grid.innerHTML = pulseras.map(pulsera => createPulseraCard(pulsera)).join('');
+        }
+
+        // Función para subir imagen
+        function uploadImage(pulseraId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const pulsera = pulseras.find(p => p.id === pulseraId);
+                        if (pulsera) {
+                            pulsera.image = e.target.result;
+                            updatePulseraDisplay(pulseraId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Función para quitar imagen
+        function removeImage(pulseraId) {
+            const pulsera = pulseras.find(p => p.id === pulseraId);
+            if (pulsera) {
+                pulsera.image = null;
+                updatePulseraDisplay(pulseraId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Función para actualizar la visualización de la pulsera
+        function updatePulseraDisplay(pulseraId) {
+            const pulsera = pulseras.find(p => p.id === pulseraId);
+            if (pulsera) {
+                const card = document.querySelector(`[data-id="${pulseraId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.pulsera-image');
+                    imageDiv.innerHTML = `
+                        ${pulsera.image ? 
+                            `<img src="${pulsera.image}" alt="${pulsera.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-gem placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-gem placeholder-icon" style="display: ${pulsera.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${pulseraId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${pulseraId})" title="Quitar imagen" ${!pulsera.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Función para guardar precio
+        function savePrice(pulseraId) {
+            const card = document.querySelector(`[data-id="${pulseraId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const pulsera = pulseras.find(p => p.id === pulseraId);
+                if (pulsera) {
+                    pulsera.price = newPrice;
+                    const priceDisplay = card.querySelector('.pulsera-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    
+                    // Mostrar confirmación
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => {
+                        priceInput.style.borderColor = '#e0e0e0';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Función para filtrar pulseras
+        function filterPulseras() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filteredPulseras = pulseras.filter(pulsera => {
+                const matchesSearch = pulsera.name.toLowerCase().includes(searchTerm);
+                const matchesPrice = pulsera.price >= minPrice && pulsera.price <= maxPrice;
+                return matchesSearch && matchesPrice;
+            });
+
+            const grid = document.getElementById('pulserasGrid');
+            grid.innerHTML = filteredPulseras.map(pulsera => createPulseraCard(pulsera)).join('');
+        }
+
+        // Función para mostrar/ocultar loading
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Función para guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('pulserasImages', JSON.stringify(pulseras));
+        }
+
+        // Función para cargar desde localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('pulserasImages');
+            if (saved) {
+                const savedPulseras = JSON.parse(saved);
+                // Actualizar solo las imágenes, mantener el resto de datos
+                savedPulseras.forEach(savedPulsera => {
+                    const pulsera = pulseras.find(p => p.id === savedPulsera.id);
+                    if (pulsera) {
+                        pulsera.image = savedPulsera.image;
+                    }
+                });
+            }
+        }
+
+        // Función para restaurar imágenes por defecto
+        function resetImages() {
+            if (confirm('¿Estás seguro de que quieres restaurar todas las imágenes por defecto? Esto eliminará todas las imágenes personalizadas.')) {
+                // Limpiar localStorage
+                localStorage.removeItem('pulserasImages');
+                // Restaurar imágenes por defecto
+                pulseras.forEach(pulsera => {
+                    pulsera.image = null;
+                });
+                // Recargar la visualización
+                loadPulseras();
+            }
+        }
+
+        // Event listeners para filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterPulseras);
+        document.getElementById('minPrice').addEventListener('input', filterPulseras);
+        document.getElementById('maxPrice').addEventListener('input', filterPulseras);
+
+        // Cargar pulseras al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading(true);
+            setTimeout(() => {
+                loadFromLocalStorage(); // Cargar imágenes guardadas
+                loadPulseras();
+                showLoading(false);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

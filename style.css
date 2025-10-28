@@ -1,0 +1,280 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background-color: #f4f6f8;
+  margin: 0;
+  padding: 40px;
+}
+
+h1 {
+  text-align: center;
+  color: #333;
+}
+
+.formulario {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 10px;
+}
+
+input,
+button {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #2980b9;
+}
+
+table {
+  width: 100%;
+  max-width: 800px;
+  margin: auto;
+  border-collapse: collapse;
+  background-color: white;
+  box-shadow: 0 0 10px rgba(22, 22, 22, 0.05);
+}
+
+th,
+td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+th {
+  background-color: #f0f0f0;
+  color: #444;
+}
+
+td button {
+  background-color: #e74c3c;
+}
+
+td button:hover {
+  background-color: #c0392b;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url('imagenes/imagen de inicio.jpeg');
+  background-size: cover;
+  background-position: center;
+  height: 100vh;
+}
+
+.wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.formulario-humo {
+  background-color: rgba(240, 240, 240, 0.9);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.menu-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 9999;
+  font-size: 24px;
+  background: transparent;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#mySidebar {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fffaf0;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url('imagenes/imagen de inicio.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  height: 100vh;
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.formulario-humo {
+  background-color: rgba(240, 240, 240, 0.85);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.menu-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 9999;
+  font-size: 24px;
+  background: transparent;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#mySidebar {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fffaf0;
+}
+
+#mySidebar a,
+#mySidebar button {
+  background-color: transparent !important;
+  color: #fffaf0 !important;
+}
+
+#mySidebar a:hover,
+#mySidebar button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url('imagenes/imagen de inicio.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  height: 100vh;
+  color: #333;
+}
+
+.wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  padding: 15px;
+}
+
+.formulario-humo {
+  background-color: rgba(255, 250, 240, 0.9);
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+}
+
+/* Sidebar */
+.menu-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 9999;
+  font-size: 24px;
+  background: transparent;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#mySidebar {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fffaf0;
+}
+
+#mySidebar a,
+#mySidebar button {
+  background-color: transparent !important;
+  color: #fffaf0 !important;
+}
+
+#mySidebar a:hover,
+#mySidebar button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-image: url('imagenes/imagen\ de\ inicio.jpeg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  height: 100vh;
+}
+
+.formulario {
+  background-color: rgba(255, 250, 240, 0.9);
+  color: #333;
+  font-weight: bold;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  width: 300px;
+  position: absolute;
+  top: 60px;
+  right: 40px;
+}
+
+.formulario input[type="text"],
+.formulario input[type="password"],
+.formulario input[type="submit"] {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  font-weight: bold;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.menu-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  font-size: 24px;
+  background: transparent;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#mySidebar {
+  background-color: rgba(0, 0, 0, 0.8);
+  color: #fffaf0;
+}
+
+#mySidebar a,
+#mySidebar button {
+  background-color: transparent !important;
+  color: #fffaf0 !important;
+}
+
+#mySidebar a:hover,
+#mySidebar button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}

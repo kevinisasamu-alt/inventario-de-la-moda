@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Colección de Anillos - Joyería Exclusiva</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .anillos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .anillo-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .anillo-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+
+        .anillo-image {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(45deg, #f0f0f0, #e0e0e0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .anillo-image img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+            margin: auto;
+            display: block;
+        }
+
+        .anillo-card:hover .anillo-image img {
+            transform: scale(1.05);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: #ccc;
+        }
+
+        .anillo-info {
+            padding: 25px;
+        }
+
+        .anillo-name {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .anillo-price {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #e74c3c;
+            margin-bottom: 20px;
+        }
+
+        .anillo-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .anillo-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #7f8c8d, #95a5a6);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+
+        .image-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .image-upload, .image-remove {
+            background: rgba(0,0,0,0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .image-upload:hover {
+            background: rgba(0,0,0,0.9);
+            transform: scale(1.1);
+        }
+
+        .image-remove {
+            background: rgba(231, 76, 60, 0.8);
+        }
+
+        .image-remove:hover {
+            background: rgba(231, 76, 60, 1);
+            transform: scale(1.1);
+        }
+
+        .price-edit {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .price-input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            width: 120px;
+        }
+
+        .price-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .save-price {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .save-price:hover {
+            background: #229954;
+        }
+
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover {
+            background: linear-gradient(135deg, #764ba2, #667eea);
+        }
+
+        .reset-images-btn {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #e67e22, #d35400);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .reset-images-btn:hover {
+            background: linear-gradient(135deg, #d35400, #e67e22);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .anillos-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: white;
+        }
+
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón para volver al inicio -->
+    <a href="index.php" class="back-button">
+        <i class="fas fa-arrow-left" style="margin-right: 8px;"></i>Volver al Inicio
+    </a>
+
+    <div class="header">
+        <h1><i class="fas fa-ring"></i> Colección de Anillos</h1>
+        <p>Descubre nuestra exclusiva selección de anillos Pandora</p>
+    </div>
+
+    <div class="container">
+        <div class="filters">
+            <div class="filter-group">
+                <input type="text" class="filter-input" id="searchInput" placeholder="Buscar anillos...">
+                <input type="number" class="filter-input" id="minPrice" placeholder="Precio mínimo (COP)">
+                <input type="number" class="filter-input" id="maxPrice" placeholder="Precio máximo (COP)">
+                <button class="filter-btn" onclick="filterAnillos()">
+                    <i class="fas fa-search"></i> Filtrar
+                </button>
+                <button class="reset-images-btn" onclick="resetImages()" title="Restaurar imágenes por defecto">
+                    <i class="fas fa-images"></i> Restaurar Imágenes
+                </button>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner fa-spin fa-3x"></i>
+            <p>Cargando anillos...</p>
+        </div>
+
+        <div class="anillos-grid" id="anillosGrid">
+            <!-- Los anillos se cargarán dinámicamente aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Datos de los anillos
+        const anillos = [
+            {
+                id: 1,
+                name: "Anillo con Cuentas",
+                price: 319000,
+                description: "Elegante anillo con cuentas, perfecto para looks casuales y elegantes.",
+                image: null
+            },
+            {
+                id: 2,
+                name: "Anillo Recubrimiento en Rutenio Pandora Me",
+                price: 319000,
+                description: "Anillo con recubrimiento en rutenio de la colección Pandora Me.",
+                image: null
+            },
+            {
+                id: 3,
+                name: "Anillo Pandora Me",
+                price: 319000,
+                description: "Clásico anillo de la colección Pandora Me.",
+                image: null
+            },
+            {
+                id: 4,
+                name: "Anillo Deseo Brillante",
+                price: 347000,
+                description: "Anillo deseo brillante con acabados de alta calidad.",
+                image: null
+            },
+            {
+                id: 5,
+                name: "Anillo Amor Entrelazado",
+                price: 410000,
+                description: "Romántico anillo con diseño de amor entrelazado.",
+                image: null
+            },
+            {
+                id: 6,
+                name: "Anillo Corazón de Diseño Libre",
+                price: 410000,
+                description: "Anillo con diseño de corazón libre y elegante.",
+                image: null
+            },
+            {
+                id: 7,
+                name: "Anillo Hueso de Los Deseos con Tiara Pandora Plata Esterlina",
+                price: 410000,
+                description: "Anillo hueso de los deseos con tiara en plata esterlina.",
+                image: null
+            },
+            {
+                id: 8,
+                name: "Anillo Hueso de Los Deseos Pulido Recubrimiento en Oro Rosa",
+                price: 437000,
+                description: "Anillo hueso de los deseos pulido con recubrimiento en oro rosa.",
+                image: null
+            },
+            {
+                id: 9,
+                name: "Anillo Nudo Infinito Plateado",
+                price: 456000,
+                description: "Anillo nudo infinito en acabado plateado.",
+                image: null
+            },
+            {
+                id: 10,
+                name: "Anillo Corazones Anudados",
+                price: 456000,
+                description: "Anillo con diseño de corazones anudados.",
+                image: null
+            },
+            {
+                id: 11,
+                name: "Anillo con Circonitas",
+                price: 456000,
+                description: "Anillo elegante con circonitas brillantes.",
+                image: null
+            },
+            {
+                id: 12,
+                name: "Anillo Nudo Infinito",
+                price: 456000,
+                description: "Clásico anillo nudo infinito.",
+                image: null
+            },
+            {
+                id: 13,
+                name: "Anillo Deseo Brillante Pandora Timeless Pandora Plata Esterlina",
+                price: 456000,
+                description: "Anillo deseo brillante de la colección Timeless en plata esterlina.",
+                image: null
+            },
+            {
+                id: 14,
+                name: "Anillo Hueso de los Deseos Pulido",
+                price: 474000,
+                description: "Anillo hueso de los deseos con acabado pulido.",
+                image: null
+            },
+            {
+                id: 15,
+                name: "Anillo con Esmalte Negro Pandora Me",
+                price: 474000,
+                description: "Anillo con esmalte negro de la colección Pandora Me.",
+                image: null
+            },
+            {
+                id: 16,
+                name: "Anillo Gema Corazón Color Turquesa",
+                price: 502000,
+                description: "Anillo con gema corazón en color turquesa.",
+                image: null
+            },
+            {
+                id: 17,
+                name: "Anillo Deseo Brillante Pandora Timeless Recubrimiento en Oro Rosa de 14K",
+                price: 519000,
+                description: "Anillo deseo brillante Timeless con recubrimiento en oro rosa de 14K.",
+                image: null
+            },
+            {
+                id: 18,
+                name: "Anillo Recubrimiento en Oro Recubrimiento en Oro Rosa Pandora Me",
+                price: 519000,
+                description: "Anillo con doble recubrimiento en oro y oro rosa de Pandora Me.",
+                image: null
+            },
+            {
+                id: 19,
+                name: "Anillo Deseos Brillantes Recubrimiento en Oro Rosa de 14K",
+                price: 564000,
+                description: "Anillo deseos brillantes con recubrimiento en oro rosa de 14K.",
+                image: null
+            },
+            {
+                id: 20,
+                name: "Anillo Halo y Corazón Plateado",
+                price: 574000,
+                description: "Anillo halo y corazón en acabado plateado.",
+                image: null
+            },
+            {
+                id: 21,
+                name: "Anillo Flecha Brillante",
+                price: 574000,
+                description: "Anillo flecha brillante con acabados de alta calidad.",
+                image: null
+            },
+            {
+                id: 22,
+                name: "Anillo Sencillo Infinito",
+                price: 574000,
+                description: "Anillo sencillo con diseño infinito.",
+                image: null
+            },
+            {
+                id: 23,
+                name: "Anillo Hueso de Los Deseos Granos de Trigo",
+                price: 574000,
+                description: "Anillo hueso de los deseos con diseño de granos de trigo.",
+                image: null
+            },
+            {
+                id: 24,
+                name: "Anillo Solitario Corazón Transparente",
+                price: 574000,
+                description: "Anillo solitario con corazón transparente.",
+                image: null
+            },
+            {
+                id: 25,
+                name: "Anillo Luna Celestial Azul",
+                price: 574000,
+                description: "Anillo luna celestial en color azul.",
+                image: null
+            },
+            {
+                id: 26,
+                name: "Anillo Estrella Celestial Pandora Plata Esterlina",
+                price: 574000,
+                description: "Anillo estrella celestial en plata esterlina.",
+                image: null
+            },
+            {
+                id: 27,
+                name: "Anillo Corazón Rojo Reluciente",
+                price: 574000,
+                description: "Anillo corazón rojo con acabado reluciente.",
+                image: null
+            },
+            {
+                id: 28,
+                name: "Anillo de Pavé Recubrimiento en Oro Rosa Pandora Me",
+                price: 610000,
+                description: "Anillo de pavé con recubrimiento en oro rosa de Pandora Me.",
+                image: null
+            },
+            {
+                id: 29,
+                name: "Anillo Hueso de los Deseos Deslumbrante",
+                price: 610000,
+                description: "Anillo hueso de los deseos con acabado deslumbrante.",
+                image: null
+            },
+            {
+                id: 30,
+                name: "Anillo Corona de Margaritas Reluciente",
+                price: 638000,
+                description: "Anillo corona de margaritas con acabado reluciente.",
+                image: null
+            },
+            {
+                id: 31,
+                name: "Anillo Banda Ondulada",
+                price: 646000,
+                description: "Anillo banda con diseño ondulado.",
+                image: null
+            },
+            {
+                id: 32,
+                name: "Anillo Torcido",
+                price: 646000,
+                description: "Anillo con diseño torcido elegante.",
+                image: null
+            },
+            {
+                id: 33,
+                name: "Anillo Nudo Infinito Dorado",
+                price: 682000,
+                description: "Anillo nudo infinito en acabado dorado.",
+                image: null
+            },
+            {
+                id: 34,
+                name: "Anillo Ola Brillante Entrelazada",
+                price: 682000,
+                description: "Anillo ola brillante con diseño entrelazado.",
+                image: null
+            },
+            {
+                id: 35,
+                name: "Anillo Hojas Baby Groot Guardianes de la Galaxia de Marvel",
+                price: 682000,
+                description: "Anillo inspirado en Baby Groot de Guardianes de la Galaxia.",
+                image: null
+            },
+            {
+                id: 36,
+                name: "Anillo Sencillo Reluciente Pandora Pandora Plata Esterlina Esterlina",
+                price: 682000,
+                description: "Anillo sencillo reluciente en plata esterlina.",
+                image: null
+            },
+            {
+                id: 37,
+                name: "Anillo con Silueta de Minnie de Disney y Cz Clara",
+                price: 682000,
+                description: "Anillo con silueta de Minnie de Disney y circonita clara.",
+                image: null
+            },
+            {
+                id: 38,
+                name: "Anillo Solitario en Plata de Ley Brillante",
+                price: 682000,
+                description: "Anillo solitario en plata de ley con acabado brillante.",
+                image: null
+            },
+            {
+                id: 39,
+                name: "Anillo Dragón Brillante de Juego de Tronos",
+                price: 728000,
+                description: "Anillo dragón brillante inspirado en Juego de Tronos.",
+                image: null
+            },
+            {
+                id: 40,
+                name: "Anillo Solitario Corazón Resplandeciente",
+                price: 728000,
+                description: "Anillo solitario corazón con acabado resplandeciente.",
+                image: null
+            },
+            {
+                id: 41,
+                name: "Anillo Halo y Corazón Dorado",
+                price: 764000,
+                description: "Anillo halo y corazón en acabado dorado.",
+                image: null
+            },
+            {
+                id: 42,
+                name: "Anillo Hueso de Los Deseos con Corazón Reluciente",
+                price: 764000,
+                description: "Anillo hueso de los deseos con corazón reluciente.",
+                image: null
+            },
+            {
+                id: 43,
+                name: "Anillo Sol Celestial",
+                price: 764000,
+                description: "Anillo sol celestial con diseño único.",
+                image: null
+            },
+            {
+                id: 44,
+                name: "Anillo Halo Ovalado Grabable",
+                price: 764000,
+                description: "Anillo halo ovalado con opción de grabado.",
+                image: null
+            },
+            {
+                id: 45,
+                name: "Anillo Divisible Los Amigos No Mienten de Stranger Things",
+                price: 774000,
+                description: "Anillo divisible inspirado en Stranger Things.",
+                image: null
+            },
+            {
+                id: 46,
+                name: "Anillo Abierto Pulido con Pavé",
+                price: 783000,
+                description: "Anillo abierto pulido con pavé.",
+                image: null
+            },
+            {
+                id: 47,
+                name: "Anillo Corazón Ondulado en Pavé",
+                price: 801000,
+                description: "Anillo corazón ondulado con pavé.",
+                image: null
+            },
+            {
+                id: 48,
+                name: "Anillo Lazo Princesa Blancanieves de Disney",
+                price: 801000,
+                description: "Anillo lazo inspirado en la Princesa Blancanieves de Disney.",
+                image: null
+            },
+            {
+                id: 49,
+                name: "Anillo Corazones Para Siempre",
+                price: 801000,
+                description: "Anillo corazones para siempre, símbolo de amor eterno.",
+                image: null
+            }
+        ];
+
+        // Función para formatear precios en pesos colombianos
+        function formatPrice(price) {
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(price);
+        }
+
+        // Función para crear las tarjetas de anillos
+        function createAnilloCard(anillo) {
+            return `
+                <div class="anillo-card" data-id="${anillo.id}" data-price="${anillo.price}">
+                    <div class="anillo-image">
+                        ${anillo.image ? 
+                            `<img src="${anillo.image}" alt="${anillo.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                            `<i class="fas fa-ring placeholder-icon"></i>`
+                        }
+                        <i class="fas fa-ring placeholder-icon" style="display: ${anillo.image ? 'none' : 'flex'}"></i>
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${anillo.id})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${anillo.id})" title="Quitar imagen" ${!anillo.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="anillo-info">
+                        <h3 class="anillo-name">${anillo.name}</h3>
+                        <div class="price-edit">
+                            <span class="anillo-price">${formatPrice(anillo.price)}</span>
+                            <input type="number" class="price-input" value="${anillo.price}" step="10000" min="0">
+                            <button class="save-price" onclick="savePrice(${anillo.id})">Guardar</button>
+                        </div>
+                        <p class="anillo-description">${anillo.description}</p>
+                        <div class="anillo-actions">
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-shopping-cart"></i> Despachar
+                            </a>
+                            <a href="#" class="btn btn-secondary">
+                                <i class="fas fa-heart"></i> Favorito
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Función para cargar los anillos
+        function loadAnillos() {
+            const grid = document.getElementById('anillosGrid');
+            grid.innerHTML = anillos.map(anillo => createAnilloCard(anillo)).join('');
+        }
+
+        // Función para subir imagen
+        function uploadImage(anilloId) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const anillo = anillos.find(a => a.id === anilloId);
+                        if (anillo) {
+                            anillo.image = e.target.result;
+                            updateAnilloDisplay(anilloId);
+                            saveToLocalStorage();
+                        }
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        // Función para quitar imagen
+        function removeImage(anilloId) {
+            const anillo = anillos.find(a => a.id === anilloId);
+            if (anillo) {
+                anillo.image = null;
+                updateAnilloDisplay(anilloId);
+                saveToLocalStorage();
+            }
+        }
+
+        // Función para actualizar la visualización del anillo
+        function updateAnilloDisplay(anilloId) {
+            const anillo = anillos.find(a => a.id === anilloId);
+            if (anillo) {
+                const card = document.querySelector(`[data-id="${anilloId}"]`);
+                if (card) {
+                    const imageDiv = card.querySelector('.anillo-image');
+                    imageDiv.innerHTML = `
+                        ${anillo.image ? 
+                            `<img src="${anillo.image}" alt="${anillo.name}">` : 
+                            `<i class="fas fa-ring placeholder-icon"></i>`
+                        }
+                        <div class="image-controls">
+                            <button class="image-upload" onclick="uploadImage(${anilloId})" title="Cambiar imagen">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <button class="image-remove" onclick="removeImage(${anilloId})" title="Quitar imagen" ${!anillo.image ? 'style="display: none;"' : ''}>
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Función para guardar precio
+        function savePrice(anilloId) {
+            const card = document.querySelector(`[data-id="${anilloId}"]`);
+            const priceInput = card.querySelector('.price-input');
+            const newPrice = parseFloat(priceInput.value);
+            
+            if (newPrice >= 0) {
+                const anillo = anillos.find(a => a.id === anilloId);
+                if (anillo) {
+                    anillo.price = newPrice;
+                    const priceDisplay = card.querySelector('.anillo-price');
+                    priceDisplay.textContent = formatPrice(newPrice);
+                    card.setAttribute('data-price', newPrice);
+                    
+                    // Mostrar confirmación
+                    priceInput.style.borderColor = '#27ae60';
+                    setTimeout(() => {
+                        priceInput.style.borderColor = '#e0e0e0';
+                    }, 2000);
+                }
+            }
+        }
+
+        // Función para filtrar anillos
+        function filterAnillos() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const minPrice = parseFloat(document.getElementById('minPrice').value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+            const filteredAnillos = anillos.filter(anillo => {
+                const matchesSearch = anillo.name.toLowerCase().includes(searchTerm);
+                const matchesPrice = anillo.price >= minPrice && anillo.price <= maxPrice;
+                return matchesSearch && matchesPrice;
+            });
+
+            const grid = document.getElementById('anillosGrid');
+            grid.innerHTML = filteredAnillos.map(anillo => createAnilloCard(anillo)).join('');
+        }
+
+        // Función para mostrar/ocultar loading
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            if (show) {
+                loading.classList.add('show');
+            } else {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Función para guardar en localStorage
+        function saveToLocalStorage() {
+            localStorage.setItem('anillosImages', JSON.stringify(anillos));
+        }
+
+        // Función para cargar desde localStorage
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('anillosImages');
+            if (saved) {
+                const savedAnillos = JSON.parse(saved);
+                // Actualizar solo las imágenes, mantener el resto de datos
+                savedAnillos.forEach(savedAnillo => {
+                    const anillo = anillos.find(a => a.id === savedAnillo.id);
+                    if (anillo) {
+                        anillo.image = savedAnillo.image;
+                    }
+                });
+            }
+        }
+
+        // Función para restaurar imágenes por defecto
+        function resetImages() {
+            if (confirm('¿Estás seguro de que quieres restaurar todas las imágenes por defecto? Esto eliminará todas las imágenes personalizadas.')) {
+                // Limpiar localStorage
+                localStorage.removeItem('anillosImages');
+                // Restaurar imágenes por defecto
+                anillos.forEach(anillo => {
+                    anillo.image = null;
+                });
+                // Recargar la visualización
+                loadAnillos();
+            }
+        }
+
+        // Event listeners para filtros en tiempo real
+        document.getElementById('searchInput').addEventListener('input', filterAnillos);
+        document.getElementById('minPrice').addEventListener('input', filterAnillos);
+        document.getElementById('maxPrice').addEventListener('input', filterAnillos);
+
+        // Cargar anillos al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading(true);
+            setTimeout(() => {
+                loadFromLocalStorage(); // Cargar imágenes guardadas
+                loadAnillos();
+                showLoading(false);
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

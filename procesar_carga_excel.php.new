@@ -1,0 +1,291 @@
+<?php
+// Incluir archivos necesarios
+require_once 'proteger.php';
+require_once 'conexion/conexion.php';
+
+use PhpOffice\PhpSpreadsheet\IOFactory;
+
+// Iniciar sesión para mensajes
+session_start();
+
+// Verificar que se haya subido un archivo
+if (!isset($_FILES['archivo_excel']) || $_FILES['archivo_excel']['error'] !== UPLOAD_ERR_OK) {
+    header('Location: cargar_productos_excel.php?status=error&mensaje=No se recibió ningún archivo o hubo un error en la carga');
+    exit;
+}
+
+$archivo = $_FILES['archivo_excel'];
+$nombreArchivo = $archivo['name'];
+$rutaTemporal = $archivo['tmp_name'];
+$extension = strtolower(pathinfo($nombreArchivo, PATHINFO_EXTENSION));
+
+// Validar extensión
+if (!in_array($extension, ['xlsx', 'xls', 'csv'])) {
+    header('Location: cargar_productos_excel.php?status=error&mensaje=Formato de archivo no válido. Solo se aceptan .xlsx, .xls o .csv');
+    exit;
+}
+
+// Validar tamaño (5MB máximo)
+$maxSize = 5 * 1024 * 1024;
+if ($archivo['size'] > $maxSize) {
+    header('Location: cargar_productos_excel.php?status=error&mensaje=El archivo excede el tamaño máximo permitido (5MB)');
+    exit;
+}
+
+try {
+    // Procesar archivo
+    if ($extension === 'csv') {
+        $result = procesarCSV($rutaTemporal);
+    } else {
+        $result = procesarExcel($rutaTemporal);
+    }
+    
+    // Redirigir con resultados
+    $params = [
+        'status' => ($result['errores'] > 0) ? 'warning' : 'success',
+        'insertados' => $result['insertados'],
+        'actualizados' => $result['actualizados'],
+        'errores' => $result['errores']
+    ];
+    
+    if (!empty($result['errores_detalle'])) {
+        $_SESSION['import_errors'] = $result['errores_detalle'];
+    }
+    
+    header('Location: productos.php?' . http_build_query($params));
+    exit;
+    
+} catch (Exception $e) {
+    // En caso de error, redirigir con mensaje de error
+    header('Location: cargar_productos_excel.php?status=error&mensaje=' . urlencode('Error al procesar el archivo: ' . $e->getMessage()));
+    exit;
+}
+
+function procesarCSV($rutaArchivo) {
+    $resultado = [
+        'insertados' => 0,
+        'actualizados' => 0,
+        'errores' => 0,
+        'errores_detalle' => []
+    ];
+    
+    $contenido = file_get_contents($rutaArchivo);
+    $delimitador = detectarDelimitador($contenido);
+    
+    if (($handle = fopen($rutaArchivo, 'r')) === FALSE) {
+        throw new Exception("No se pudo abrir el archivo CSV");
+    }
+
+    // Leer encabezados
+    $encabezados = fgetcsv($handle, 0, $delimitador);
+    if (!$encabezados) {
+        throw new Exception("El archivo CSV está vacío o tiene un formato incorrecto");
+    }
+    
+    // Limpiar el BOM (Byte Order Mark) del primer encabezado si existe
+    if (isset($encabezados[0])) {
+        $encabezados[0] = preg_replace('/^\x{FEFF}/u', '', $encabezados[0]);
+        $encabezados[0] = ltrim($encabezados[0], '﻿');
+    }
+    
+    // Normalizar nombres de columnas
+    $encabezados = array_map('trim', $encabezados);
+    $encabezados = array_map('strtolower', $encabezados);
+    
+    $fila = 0;
+    $conexion = conexion();
+    mysqli_begin_transaction($conexion);
+    
+    try {
+        while (($datos = fgetcsv($handle, 0, $delimitador)) !== FALSE) {
+            $fila++;
+            
+            // Saltar filas vacías
+            if (empty(array_filter($datos, function($valor) { return $valor !== ''; }))) {
+                continue;
+            }
+            
+            // Combinar encabezados con datos
+            $producto = array_combine($encabezados, $datos);
+            
+            // Validar campos obligatorios
+            $errores_fila = [];
+            
+            // Validar nombre
+            if (empty($producto['nombre'])) {
+                $errores_fila[] = "El campo 'nombre' es obligatorio";
+            }
+            
+            // Validar cantidad
+            if (!isset($producto['cantidad']) || $producto['cantidad'] === '') {
+                $errores_fila[] = "El campo 'cantidad' es obligatorio";
+            } elseif (!is_numeric($producto['cantidad'])) {
+                $errores_fila[] = "El campo 'cantidad' debe ser un número";
+            }
+            
+            // Validar valor_de_compra
+            if (!isset($producto['valor_de_compra']) || $producto['valor_de_compra'] === '') {
+                $errores_fila[] = "El campo 'valor_de_compra' es obligatorio";
+            } elseif (!is_numeric($producto['valor_de_compra'])) {
+                $errores_fila[] = "El campo 'valor_de_compra' debe ser un número";
+            }
+            
+            // Validar valor_de_venta
+            if (!isset($producto['valor_de_venta']) || $producto['valor_de_venta'] === '') {
+                $errores_fila[] = "El campo 'valor_de_venta' es obligatorio";
+            } elseif (!is_numeric($producto['valor_de_venta'])) {
+                $errores_fila[] = "El campo 'valor_de_venta' debe ser un número";
+            }
+            
+            // Si hay errores, registrarlos y continuar con la siguiente fila
+            if (!empty($errores_fila)) {
+                $resultado['errores']++;
+                $resultado['errores_detalle'][] = "Fila $fila: " . implode(", ", $errores_fila);
+                continue;
+            }
+            
+            // Validar que los IDs de las tablas relacionadas existan
+            $id_tallas = !empty($producto['id_tallas']) ? intval($producto['id_tallas']) : null;
+            $id_categoriaproducto = !empty($producto['id_categoriaproducto']) ? intval($producto['id_categoriaproducto']) : null;
+            $id_categoriaedad = !empty($producto['id_categoriaedad']) ? intval($producto['id_categoriaedad']) : null;
+            $id_estilo = !empty($producto['id_estilo']) ? intval($producto['id_estilo']) : null;
+            
+            // Validar id_tallas
+            if ($id_tallas !== null) {
+                $check_talla = mysqli_query($conexion, "SELECT id_tallas FROM tallas WHERE id_tallas = $id_tallas");
+                if (!$check_talla || mysqli_num_rows($check_talla) === 0) {
+                    $resultado['errores_detalle'][] = "Fila $fila: El ID de talla '$id_tallas' no existe";
+                    $resultado['errores']++;
+                    continue;
+                }
+            }
+            
+            // Validar id_categoriaproducto
+            if ($id_categoriaproducto !== null) {
+                $check_cat = mysqli_query($conexion, "SELECT id_categoriaproducto FROM categoriaproducto WHERE id_categoriaproducto = $id_categoriaproducto");
+                if (!$check_cat || mysqli_num_rows($check_cat) === 0) {
+                    $resultado['errores_detalle'][] = "Fila $fila: El ID de categoría de producto '$id_categoriaproducto' no existe";
+                    $resultado['errores']++;
+                    continue;
+                }
+            }
+            
+            // Validar id_categoriaedad
+            if ($id_categoriaedad !== null) {
+                $check_edad = mysqli_query($conexion, "SELECT id_categoriaedad FROM categoriaedad WHERE id_categoriaedad = $id_categoriaedad");
+                if (!$check_edad || mysqli_num_rows($check_edad) === 0) {
+                    $resultado['errores_detalle'][] = "Fila $fila: El ID de categoría de edad '$id_categoriaedad' no existe";
+                    $resultado['errores']++;
+                    continue;
+                }
+            }
+            
+            // Validar id_estilo
+            if ($id_estilo !== null) {
+                $check_estilo = mysqli_query($conexion, "SELECT id_estilo FROM estilo WHERE id_estilo = $id_estilo");
+                if (!$check_estilo || mysqli_num_rows($check_estilo) === 0) {
+                    $resultado['errores_detalle'][] = "Fila $fila: El ID de estilo '$id_estilo' no existe";
+                    $resultado['errores']++;
+                    continue;
+                }
+            }
+            
+            // Escapar valores para SQL
+            $nombre = mysqli_real_escape_string($conexion, $producto['nombre']);
+            $url_foto = !empty($producto['url_foto']) ? mysqli_real_escape_string($conexion, $producto['url_foto']) : '';
+            $descripcion = !empty($producto['descripcion']) ? mysqli_real_escape_string($conexion, $producto['descripcion']) : '';
+            $cantidad = intval($producto['cantidad']);
+            $valor_compra = floatval($producto['valor_de_compra']);
+            $valor_venta = floatval($producto['valor_de_venta']);
+            
+            // Verificar si el producto ya existe
+            $query_check = "SELECT id_producto FROM productos WHERE nombre = '$nombre' LIMIT 1";
+            $result_check = mysqli_query($conexion, $query_check);
+            
+            if (mysqli_num_rows($result_check) > 0) {
+                // Actualizar producto existente
+                $row = mysqli_fetch_assoc($result_check);
+                $id_producto = $row['id_producto'];
+                
+                $query = "UPDATE productos SET 
+                          url_foto = " . (!empty($url_foto) ? "'$url_foto'" : "NULL") . ",
+                          descripcion = " . (!empty($descripcion) ? "'$descripcion'" : "NULL") . ",
+                          cantidad = cantidad + $cantidad,
+                          valor_de_compra = $valor_compra,
+                          valor_de_venta = $valor_venta,
+                          id_categoriaproducto = " . ($id_categoriaproducto ?: 'NULL') . ",
+                          id_categoriaedad = " . ($id_categoriaedad ?: 'NULL') . ",
+                          id_estilo = " . ($id_estilo ?: 'NULL') . ",
+                          id_tallas = " . ($id_tallas ?: 'NULL') . "
+                          WHERE id_producto = $id_producto";
+                
+                if (mysqli_query($conexion, $query)) {
+                    $resultado['actualizados']++;
+                } else {
+                    throw new Exception("Error al actualizar producto: " . mysqli_error($conexion));
+                }
+            } else {
+                // Insertar nuevo producto
+                $query = "INSERT INTO productos (
+                          nombre, url_foto, descripcion, cantidad, 
+                          valor_de_compra, valor_de_venta, id_categoriaproducto, 
+                          id_categoriaedad, id_estilo, id_tallas
+                          ) VALUES (
+                          '$nombre', 
+                          " . (!empty($url_foto) ? "'$url_foto'" : "NULL") . ", 
+                          " . (!empty($descripcion) ? "'$descripcion'" : "NULL") . ", 
+                          $cantidad, 
+                          $valor_compra, 
+                          $valor_venta, 
+                          " . ($id_categoriaproducto ?: 'NULL') . ", 
+                          " . ($id_categoriaedad ?: 'NULL') . ", 
+                          " . ($id_estilo ?: 'NULL') . ", 
+                          " . ($id_tallas ?: 'NULL') . "
+                          )";
+                
+                if (mysqli_query($conexion, $query)) {
+                    $resultado['insertados']++;
+                } else {
+                    throw new Exception("Error al insertar producto: " . mysqli_error($conexion));
+                }
+            }
+        }
+        
+        // Confirmar transacción
+        mysqli_commit($conexion);
+        
+    } catch (Exception $e) {
+        // Revertir en caso de error
+        mysqli_rollback($conexion);
+        throw $e;
+    } finally {
+        // Cerrar recursos
+        if (isset($handle)) fclose($handle);
+        if (isset($conexion)) mysqli_close($conexion);
+    }
+    
+    return $resultado;
+}
+
+function procesarExcel($rutaArchivo) {
+    // Implementación similar a procesarCSV pero para archivos Excel
+    // ...
+    
+    // Por ahora, redirigir a la versión CSV
+    return procesarCSV($rutaArchivo);
+}
+
+function detectarDelimitador($csvLine) {
+    $delimitadores = array(
+        ';' => 0,
+        ',' => 0,
+        '\t' => 0,
+        '|' => 0
+    );
+    
+    foreach ($delimitadores as $delimiter => &$count) {
+        $count = count(str_getcsv($csvLine, $delimiter));
+    }
+    
+    return array_search(max($delimitadores), $delimitadores);
+}
